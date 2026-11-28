@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Food Preference Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/"><span class="brand-mark">FP</span><span>Food<span class="brand-light">Scope</span><small>Preference analytics</small></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-link active" data-view="dashboard"><span>▦</span> Overview</button>
+      <button class="nav-link" data-view="explorer"><span>▤</span> Data explorer</button>
+      <div class="sidebar-bottom"><div class="status-dot"></div><div><b>Dataset connected</b><small>Food_Preference.csv</small></div></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar"><div><div class="eyebrow">FOOD PREFERENCE STUDY</div><h1 id="page-title">Analytics overview</h1></div><div class="top-actions"><span class="live-pill"><i></i> Live dataset</span><button class="refresh-btn" id="refresh-btn">↻ <span>Refresh</span></button></div></header>
+
+      <section class="view active" id="dashboard-view">
+        <div class="intro-row"><div><h2>Understand what people prefer.</h2><p>Explore food, drink, and dessert choices across respondent nationalities.</p></div><div class="filter-wrap"><label for="dashboard-nationality">NATIONALITY</label><select id="dashboard-nationality"><option value="ALL">All nationalities</option></select></div></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>Total respondents</span><span class="stat-icon purple">◎</span></div><strong id="total-stat">—</strong><small>Responses in the dataset</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Average age</span><span class="stat-icon blue">◷</span></div><strong id="average-age">—</strong><small>Years old</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Top food choice</span><span class="stat-icon orange">♨</span></div><strong class="stat-word" id="top-food">—</strong><small id="top-food-count">Most selected preference</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Top drink choice</span><span class="stat-icon green">♧</span></div><strong class="stat-word" id="top-juice">—</strong><small id="top-juice-count">Most selected drink</small></article>
+        </div>
+        <div class="chart-grid">
+          <article class="panel chart-panel"><div class="panel-heading"><div><h3>Food preference</h3><p>Traditional food compared with Western food</p></div><span class="chart-tag">FOOD</span></div><div class="chart-box"><canvas id="food-chart"></canvas></div></article>
+          <article class="panel chart-panel"><div class="panel-heading"><div><h3>Drink preference</h3><p>Fresh juice versus carbonated drinks</p></div><span class="chart-tag">DRINKS</span></div><div class="chart-box"><canvas id="juice-chart"></canvas></div></article>
+          <article class="panel chart-panel"><div class="panel-heading"><div><h3>Gender distribution</h3><p>Respondent breakdown</p></div><span class="chart-tag">PEOPLE</span></div><div class="chart-box"><canvas id="gender-chart"></canvas></div></article>
+          <article class="panel chart-panel"><div class="panel-heading"><div><h3>Dessert preference</h3><p>Interest in having dessert</p></div><span class="chart-tag">DESSERT</span></div><div class="chart-box"><canvas id="dessert-chart"></canvas></div></article>
+          <article class="panel chart-panel wide-panel"><div class="panel-heading"><div><h3>Respondents by nationality</h3><p>Number of survey responses for each nationality</p></div><span class="chart-tag">DEMOGRAPHICS</span></div><div class="chart-box nationality-chart"><canvas id="nationality-chart"></canvas></div></article>
+          <article class="panel insight-panel"><div class="panel-heading"><div><h3>Quick insights</h3><p>Automatically summarized from the current selection</p></div><span class="insight-mark">✦</span></div><div id="insights" class="insight-list"><p class="muted">Loading insights…</p></div></article>
+        </div>
+      </section>
+
+      <section class="view" id="explorer-view">
+        <div class="intro-row"><div><h2>Explore individual responses.</h2><p>Search, filter, sort, and review the records in your dataset.</p></div><button class="primary-btn" id="show-add-form">＋ Add response</button></div>
+        <section class="panel add-panel hidden" id="add-panel"><div class="panel-heading"><div><h3>Add a survey response</h3><p>New entries will be saved to the connected CSV file.</p></div><button class="icon-btn" id="close-add-form" aria-label="Close">×</button></div><form id="preference-form" class="response-form">
+          <label>Nationality<input name="Nationality" required placeholder="e.g. Filipino"></label>
+          <label>Age<input name="Age" type="number" min="1" max="120" required placeholder="Age"></label>
+          <label>Gender<select name="Gender" required><option value="">Select gender</option><option>Female</option><option>Male</option></select></label>
+          <label>Food preference<select name="Food" required><option value="">Select preference</option><option>Traditional food</option><option>Western Food</option></select></label>
+          <label>Drink preference<select name="Juice" required><option value="">Select drink</option><option>Fresh Juice</option><option>Carbonated drinks</option></select></label>
+          <label>Dessert preference<select name="Dessert" required><option value="">Select answer</option><option>Yes</option><option>Maybe</option><option>No</option></select></label>
+          <div class="form-actions"><span id="form-message" role="status"></span><button class="primary-btn" type="submit">Save response</button></div>
+        </form></section>
+        <section class="panel table-panel">
+          <div class="table-toolbar"><div><h3>Survey responses <span class="count-pill" id="result-count">0</span></h3><p>All available participant records</p></div><button class="secondary-btn" id="export-btn">↓ Export CSV</button></div>
+          <div class="filters-grid">
+            <label class="search-field"><span>⌕</span><input id="search-input" type="search" placeholder="Search ID or nationality…"></label>
+            <select id="filter-gender"><option value="ALL">All genders</option><option>Female</option><option>Male</option></select>
+            <select id="filter-nationality"><option value="ALL">All nationalities</option></select>
+            <select id="filter-food"><option value="ALL">All food choices</option><option>Traditional food</option><option>Western Food</option></select>
+            <select id="filter-juice"><option value="ALL">All drink choices</option><option>Fresh Juice</option><option>Carbonated drinks</option></select>
+            <button class="clear-btn" id="clear-filters">Clear filters</button>
+          </div>
+          <div class="table-scroll"><table><thead><tr><th><button data-sort="Participant_ID">PARTICIPANT ↕</button></th><th><button data-sort="Nationality">NATIONALITY ↕</button></th><th><button data-sort="Gender">GENDER ↕</button></th><th><button data-sort="Age">AGE ↕</button></th><th><button data-sort="Food">FOOD PREFERENCE ↕</button></th><th><button data-sort="Juice">DRINK ↕</button></th><th><button data-sort="Dessert">DESSERT ↕</button></th><th>TIMESTAMP</th></tr></thead><tbody id="table-body"><tr><td colspan="8" class="empty-cell">Loading records…</td></tr></tbody></table></div>
+          <div class="table-footer"><span id="page-info">Showing 0 records</span><div class="pagination"><button id="prev-page" disabled>← Previous</button><button id="next-page" disabled>Next →</button></div></div>
+        </section>
+      </section>
+      <footer>FoodScope <span>•</span> Food Preferences by Nationality <span class="footer-right">Data updates from the connected CSV dataset</span></footer>
+    </main>
+  </div>
+</body>
+</html>
